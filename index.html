@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>副業「本当の時給」月次レビューボード</title>
+<meta name="description" content="副業の収入・費用・作業時間（準備や連絡も含む）から本当の時給を出し、続ける・直す・やめるを判断する材料にする無料Webアプリ。データはブラウザ内だけに保存されます。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <p class="kicker">月1回の見直し用</p>
+  <h1>副業「本当の時給」<br>月次レビューボード</h1>
+  <p class="lead">収入から費用を引き、準備・集客・連絡・後処理まで含めた総作業時間で割ります。売上だけでは見えない「割に合っているか」を、月ごとに比べるためのボードです。</p>
+  <p class="note-box">データはこのブラウザの中だけに保存され、サーバーには送信されません。アカウント登録・課金はありません。<br>
+  時給が低いからといって、すぐやめるべきとは限りません。経験を積む期間や、判断する日を先に決めてから見直すのがおすすめです。税務の判定や税額の計算はしません。</p>
+</header>
+
+<main>
+  <section aria-labelledby="latest-h">
+    <h2 id="latest-h">いちばん新しい月の本当の時給</h2>
+    <div id="latestBox" class="latest">
+      <p class="small">まだ記録がありません。下のフォームから1か月分を入れるか、「サンプルを入れて試す」を押してください。</p>
+    </div>
+    <div class="cards">
+      <div class="card"><span>累計の差引（収入−費用）</span><strong id="sumProfit">0円</strong></div>
+      <div class="card"><span>累計の総作業時間</span><strong id="sumHours">0時間</strong></div>
+      <div class="card"><span>累計の本当の時給</span><strong id="sumHourly">—</strong></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="form-h">
+    <h2 id="form-h">1か月分を記録する</h2>
+    <form id="entryForm">
+      <input type="hidden" id="fId">
+      <div class="grid2">
+        <label>対象月 <input type="month" id="fMonth" required></label>
+        <label>活動名 <input type="text" id="fActivity" maxlength="40" placeholder="例：note／楽天ROOM／アフィリエイト" required></label>
+      </div>
+      <div class="grid2">
+        <label>収入（円） <input type="number" id="fIncome" min="0" step="1" inputmode="numeric" required placeholder="例：2500"></label>
+        <label>費用（円） <input type="number" id="fExpense" min="0" step="1" inputmode="numeric" required placeholder="例：1200（ツール代など）"></label>
+      </div>
+      <fieldset>
+        <legend>作業時間の内訳（時間・小数OK。例：1.5）</legend>
+        <div class="grid2">
+          <label>本作業 <input type="number" id="fMain" min="0" step="0.25" inputmode="decimal" placeholder="例：8"></label>
+          <label>準備・調べもの <input type="number" id="fPrep" min="0" step="0.25" inputmode="decimal" placeholder="例：3"></label>
+          <label>集客・発信 <input type="number" id="fPromo" min="0" step="0.25" inputmode="decimal" placeholder="例：4"></label>
+          <label>連絡・やりとり <input type="number" id="fContact" min="0" step="0.25" inputmode="decimal" placeholder="例：1"></label>
+          <label>後処理・記録 <input type="number" id="fAfter" min="0" step="0.25" inputmode="decimal" placeholder="例：1"></label>
+        </div>
+        <p class="small" id="formPreview" role="status"></p>
+      </fieldset>
+      <div class="grid2">
+        <label>目標時給（円・任意） <input type="number" id="fTarget" min="0" step="1" inputmode="numeric" placeholder="例：1000"></label>
+        <label>時給を下げている主な原因
+          <select id="fCause">
+            <option value="">まだ分からない</option>
+            <option value="価格">価格（単価・売上が低い）</option>
+            <option value="時間">時間（作業・準備が長い）</option>
+            <option value="費用">費用（ツール代などが重い）</option>
+            <option value="複合">複合（いくつか重なっている）</option>
+          </select>
+        </label>
+      </div>
+      <label>原因メモ <input type="text" id="fCauseMemo" maxlength="160" placeholder="例：準備に時間がかかりすぎている"></label>
+      <label>次の改善1つ <input type="text" id="fNext" maxlength="160" placeholder="例：来月は準備を2時間以内に区切る"></label>
+      <div class="grid2">
+        <label>いまの判断
+          <select id="fDecision">
+            <option value="未決定">未決定</option>
+            <option value="続ける">続ける</option>
+            <option value="直す">直す（やり方を変えて続ける）</option>
+            <option value="やめる">やめる</option>
+          </select>
+        </label>
+        <label>判断日（見直す日） <input type="date" id="fDecisionDate"></label>
+      </div>
+      <label>経験を積む期間メモ <input type="text" id="fExperience" maxlength="160" placeholder="例：まず3か月は練習期間として時給だけで判断しない"></label>
+      <div class="row">
+        <button type="submit" id="saveBtn">この月を記録する</button>
+        <button type="button" id="cancelEditBtn" hidden>編集をやめる</button>
+      </div>
+    </form>
+  </section>
+
+  <section aria-labelledby="trend-h">
+    <h2 id="trend-h">月ごとの推移</h2>
+    <label>活動名で絞り込み
+      <select id="filterActivity"><option value="all">すべて</option></select>
+    </label>
+    <div id="trendBox"></div>
+    <div class="table-wrap"><table id="trendTable">
+      <thead><tr><th>月</th><th>活動</th><th>差引</th><th>総時間</th><th>本当の時給</th><th>判断</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+  </section>
+
+  <section aria-labelledby="list-h">
+    <h2 id="list-h">記録の一覧</h2>
+    <ul id="entryList" class="entries"></ul>
+    <p id="emptyText" class="small">まだ記録がありません。</p>
+  </section>
+
+  <section aria-labelledby="export-h">
+    <h2 id="export-h">書き出し・バックアップ</h2>
+    <div class="row wrap">
+      <button type="button" id="csvBtn">CSV書き出し</button>
+      <button type="button" id="jsonBtn">JSON書き出し（バックアップ）</button>
+      <label class="file-btn">JSON読み込み<input type="file" id="jsonFile" accept="application/json,.json" hidden></label>
+      <button type="button" id="sampleBtn">サンプルを入れて試す</button>
+      <button type="button" id="clearBtn" class="danger">全データを消す</button>
+    </div>
+    <p class="small">ブラウザのデータを消すと記録も消えるため、ときどきJSON書き出しでバックアップしてください。CSVは表計算ソフトで開けます。</p>
+    <p id="statusText" role="status" class="small"></p>
+  </section>
+
+  <details class="howto">
+    <summary>使い方と計算のしかた</summary>
+    <ol>
+      <li>月末に、その月の収入・費用と、作業時間の内訳をざっくり入れます。正確な計測でなくて大丈夫です。</li>
+      <li>本当の時給 ＝（収入 − 費用）÷ 総作業時間（本作業＋準備＋集客＋連絡＋後処理）です。</li>
+      <li>時給を下げている原因を1つ選び、来月の改善を1つだけ決めます。</li>
+      <li>続ける・直す・やめるは、その場で決め切らなくて大丈夫です。判断日を決めて、その日に数字を見直します。</li>
+    </ol>
+    <p class="small">月額のツール代は、その月に一度だけ費用に入れてください。同じ費用を二重に入れると時給が実際より低く出ます。</p>
+  </details>
+</main>
+
+<footer>
+  <h2>作った人の記録</h2>
+  <p>このツールは、副業を仕組み化する実践記録の一環として無料公開しています。数字を公開しながら、続ける・直す・やめるを判断していく過程も書いています。</p>
+  <ul class="plain">
+    <li><a href="https://note.com/normal_worker229" target="_blank" rel="noopener">ただの社会人のnoteプロフィール</a></li>
+    <li><a href="https://note.com/normal_worker229/n/n0562c8e2fa11" target="_blank" rel="noopener">副業の収入・経費を1枚で記録するシート｜『20万円』の判定材料をそろえるために（note）</a></li>
+    <li><a href="https://normalworker922-ux.github.io/income-expense-tool/" target="_blank" rel="noopener">姉妹ツール：副業 収入・経費 簡易記録ツール</a></li>
+    <li><a href="https://normalworker922-ux.github.io/note-dashboard/" target="_blank" rel="noopener">姉妹ツール：note記事の数字記録＆転換率ダッシュボード</a></li>
+  </ul>
+  <p class="small">本アプリは現状のまま提供され、データの消失や副業の結果について保証しません。入力データは利用者のブラウザ内にのみ保存されます。</p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
